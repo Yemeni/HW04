@@ -1,11 +1,50 @@
-"""Export the five ranked n-gram tables to an Excel workbook."""
+"""Export ranked n-gram tables and histograms to an Excel workbook."""
 
 import argparse
 from pathlib import Path
 
 from xlsxwriter import Workbook
+from xlsxwriter.worksheet import Worksheet
 
 from ngrams import count_ngrams, read_transcripts, top_ngrams
+
+
+TABLE_HEADER_ROW = 3
+CHART_LIMIT = 30
+
+
+def insert_histogram(
+    workbook: Workbook, sheet: Worksheet, order: int, row_count: int
+) -> None:
+    shown = min(CHART_LIMIT, row_count)
+    first = TABLE_HEADER_ROW + 1
+    last = TABLE_HEADER_ROW + shown
+    chart = workbook.add_chart({"type": "column"})
+    chart.add_series({
+        "categories": [sheet.name, first, 0, last, 0],
+        "values": [sheet.name, first, 1, last, 1],
+        "fill": {"color": "#007F82"},
+        "border": {"none": True},
+        "gap": 45,
+    })
+    chart.set_title({
+        "name": f"{order}-gram histogram | Top {shown}",
+        "name_font": {"color": "#153349", "size": 15},
+    })
+    chart.set_x_axis({
+        "interval_unit": 1,
+        "num_font": {"rotation": -90, "size": 9, "color": "#415564"},
+        "major_tick_mark": "none",
+    })
+    chart.set_y_axis({
+        "name": "Occurrences",
+        "min": 0,
+        "num_format": "#,##0",
+        "major_gridlines": {"visible": True, "line": {"color": "#DDE6EB"}},
+    })
+    chart.set_legend({"none": True})
+    chart.set_size({"width": 1080, "height": 550})
+    sheet.insert_chart("D2", chart)
 
 
 def write_workbook(archive: Path, output: Path) -> None:
@@ -35,10 +74,9 @@ def write_workbook(archive: Path, output: Path) -> None:
                 f"{len(frequencies):,} distinct sequences  |  {frequencies.total():,} windows counted",
                 note,
             )
-            sheet.freeze_panes(4, 0)
-            sheet.write_row("A4", ["Word sequence", "Occurrences"])
+            sheet.freeze_panes(TABLE_HEADER_ROW + 1, 0)
             if rows:
-                sheet.add_table(3, 0, 3 + len(rows), 1, {
+                sheet.add_table(TABLE_HEADER_ROW, 0, TABLE_HEADER_ROW + len(rows), 1, {
                     "style": "Table Style Medium 2",
                     "data": rows,
                     "columns": [
@@ -46,6 +84,9 @@ def write_workbook(archive: Path, output: Path) -> None:
                         {"header": "Occurrences", "format": integer},
                     ],
                 })
+                insert_histogram(workbook, sheet, order, len(rows))
+            else:
+                sheet.write_row(TABLE_HEADER_ROW, 0, ["Word sequence", "Occurrences"])
 
 
 def main() -> None:
