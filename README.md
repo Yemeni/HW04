@@ -17,13 +17,12 @@ Place the course-provided `transcripts.zip` beside this README. It contains the
 
 ## Reproduce the results
 
-Use Python 3.12 and run these commands from this directory.
+Run these commands from this directory. `uv` uses Python 3.12 and installs the
+dependencies listed in `requirements.txt`.
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python make_workbook.py
-.venv/bin/python make_report.py
+uv run --no-project --python 3.12 --with-requirements requirements.txt python make_workbook.py
+uv run --no-project --python 3.12 --with-requirements requirements.txt python make_report.py
 ```
 
 The analysis splits the `abstraction_layer_word_sequence` field on whitespace,

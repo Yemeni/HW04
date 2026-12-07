@@ -107,8 +107,8 @@ def write_report(archive: Path, output: Path) -> None:
     section(pdf, "Processing choices", 367)
     top = 353
     for bullet in [
-        "<b>Environment.</b> The analysis ran under Python 3.12 in a Linux terminal. "
-        "The standard library handles ZIP, JSON and counting.",
+        "<b>Environment.</b> The scripts run with Python 3.12 through uv in a Linux "
+        "terminal. uv installs the dependencies listed in requirements.txt.",
         "<b>Input validation.</b> Each record must supply the target field as a "
         "string. An invalid record produces an error showing its archive path.",
         "<b>Tokenization.</b> Whitespace splitting handles repeated spaces and preserves "
