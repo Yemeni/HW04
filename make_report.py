@@ -16,28 +16,33 @@ from ngrams import count_ngrams, read_transcripts, top_ngrams
 WIDTH, HEIGHT = A4
 MARGIN = 49
 CONTENT_WIDTH = WIDTH - 2 * MARGIN
-INK = HexColor("#153349")
-TEXT = HexColor("#314957")
-TEAL = HexColor("#007F82")
-PALE = HexColor("#EFF6F7")
-RULE = HexColor("#CFDDE2")
+INK = HexColor("#161616")
+GREEN = HexColor("#018D50")
+GRAY = HexColor("#606060")
+BAND = HexColor("#E6E6E6")
+PALE = HexColor("#F3F3F3")
+WORDMARK = Path(__file__).with_name("assets") / "tu-clausthal.png"
 
-BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=11, leading=15, textColor=TEXT)
+BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=11, leading=15, textColor=INK)
 
 
 def page_heading(pdf: Canvas, number: int, title: str) -> None:
-    pdf.setFillColor(TEAL)
-    pdf.setFont("Helvetica-Bold", 9)
-    pdf.drawString(MARGIN, HEIGHT - 51, "TU CLAUSTHAL  /  HCASA  /  HOMEWORK 04")
-    pdf.setFillColor(INK)
-    pdf.setFont("Helvetica-Bold", 28)
-    pdf.drawString(MARGIN, HEIGHT - 87, title)
-    pdf.setStrokeColor(RULE)
-    pdf.line(MARGIN, 44, WIDTH - MARGIN, 44)
-    pdf.setFillColor(TEXT)
+    rail_left = WIDTH - 40
+    pdf.setFillColor(BAND)
+    pdf.rect(rail_left, 0, 28, HEIGHT, fill=1, stroke=0)
+    pdf.drawImage(str(WORDMARK), 27, HEIGHT - 38, width=194, height=37)
+    pdf.setFillColor(GRAY)
     pdf.setFont("Helvetica", 9)
-    pdf.drawString(MARGIN, 29, "Human Control of Automated Systems in Aviation  |  Winter 2026/27")
-    pdf.drawRightString(WIDTH - MARGIN, 29, f"{number} / 2")
+    pdf.drawString(MARGIN, HEIGHT - 55, "HCASA  |  Homework 04")
+    pdf.setFillColor(INK)
+    pdf.setFont("Helvetica", 26)
+    pdf.drawString(MARGIN, HEIGHT - 87, title)
+    pdf.setFillColor(GRAY)
+    pdf.setFont("Helvetica", 8)
+    pdf.drawString(MARGIN, 33, "TU Clausthal, Institute for Informatics")
+    pdf.drawString(MARGIN, 22, "DLR Braunschweig, Institute of Flight Guidance")
+    pdf.drawRightString(WIDTH - MARGIN, 22, "HCASA  |  Winter 2026/27")
+    pdf.drawCentredString(rail_left + 14, 22, str(number))
 
 
 def paragraph(pdf: Canvas, text: str, top: float, indent: int = 0) -> float:
@@ -63,18 +68,20 @@ def flowchart(pdf: Canvas, top: float) -> None:
     ]
     for index, (label, action) in enumerate(steps):
         if index:
-            pdf.setStrokeColor(TEAL)
+            pdf.setStrokeColor(GREEN)
             x = WIDTH / 2
             pdf.line(x, top + 14, x, top + 3)
             pdf.line(x, top + 3, x - 3, top + 6)
             pdf.line(x, top + 3, x + 3, top + 6)
 
         pdf.setFillColor(PALE)
-        pdf.roundRect(MARGIN, top - 42, CONTENT_WIDTH, 42, 5, fill=1, stroke=0)
+        pdf.rect(MARGIN, top - 42, CONTENT_WIDTH, 42, fill=1, stroke=0)
+        pdf.setFillColor(GREEN)
+        pdf.rect(MARGIN, top - 42, 3, 42, fill=1, stroke=0)
         pdf.setFillColor(INK)
         pdf.setFont("Helvetica-Bold", 10)
         pdf.drawString(MARGIN + 13, top - 15, label)
-        pdf.setFillColor(TEXT)
+        pdf.setFillColor(INK)
         pdf.setFont("Helvetica", 10)
         pdf.drawString(MARGIN + 13, top - 30, action)
         top -= 57
@@ -113,8 +120,8 @@ def write_report(archive: Path, output: Path) -> None:
         "<b>Display.</b> XlsxWriter creates the five worksheets. The top-30 charts "
         "use absolute counts and vertical labels to fit longer sequences.",
     ]:
-        pdf.setFillColor(TEAL)
-        pdf.circle(MARGIN + 3, top - 6, 2, fill=1, stroke=0)
+        pdf.setFillColor(GREEN)
+        pdf.rect(MARGIN, top - 9, 4, 4, fill=1, stroke=0)
         top = paragraph(pdf, bullet, top, indent=13) - 7
     pdf.showPage()
 
@@ -129,11 +136,11 @@ def write_report(archive: Path, output: Path) -> None:
     lines, first_line = getsourcelines(count_ngrams)
     code_height = 22 + 15 * len(lines)
     pdf.setFillColor(PALE)
-    pdf.roundRect(MARGIN, top - code_height, CONTENT_WIDTH, code_height, 5, fill=1, stroke=0)
+    pdf.rect(MARGIN, top - code_height, CONTENT_WIDTH, code_height, fill=1, stroke=0)
     pdf.setFont("Courier", 8.6)
     for index, line in enumerate(lines):
         baseline = top - 18 - index * 15
-        pdf.setFillColor(TEAL)
+        pdf.setFillColor(GRAY)
         pdf.drawRightString(MARGIN + 23, baseline, str(first_line + index))
         pdf.setFillColor(INK)
         pdf.drawString(MARGIN + 33, baseline, line.rstrip())
@@ -142,10 +149,10 @@ def write_report(archive: Path, output: Path) -> None:
     section(pdf, "Corpus totals and leading sequences", summary_top)
     y = summary_top - 28
     columns = (MARGIN + 9, MARGIN + 143, MARGIN + 215, MARGIN + 231, WIDTH - MARGIN - 10)
-    pdf.setFillColor(INK)
-    pdf.roundRect(MARGIN, y - 7, CONTENT_WIDTH, 22, 3, fill=1, stroke=0)
+    pdf.setFillColor(BAND)
+    pdf.rect(MARGIN, y - 7, CONTENT_WIDTH, 22, fill=1, stroke=0)
 
-    pdf.setFillColor(HexColor("#FFFFFF"))
+    pdf.setFillColor(INK)
     pdf.setFont("Helvetica-Bold", 9)
     pdf.drawString(columns[0], y, "Order")
     pdf.drawRightString(columns[1], y, "Total windows")
